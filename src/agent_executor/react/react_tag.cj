@@ -3,7 +3,7 @@
  */
 package magic.agent_executor.react
 
-protected struct ReactTag {
+protected struct Tag {
     protected static const THOUGHT = "[Thought]"
 
     protected static const ACTION = "[Action]"
@@ -17,19 +17,19 @@ protected struct ReactTag {
     protected static const PLAN = "[PLAN]" // Not in react
 
     static let ALL_TAGS = [
-        ReactTag.THOUGHT,
-        ReactTag.ACTION,
-        ReactTag.OBSERVATION,
-        ReactTag.ANSWER,
-        ReactTag.INFO,
-        ReactTag.PLAN
+        Tag.THOUGHT,
+        Tag.ACTION,
+        Tag.OBSERVATION,
+        Tag.ANSWER,
+        Tag.INFO,
+        Tag.PLAN
     ]
 
     static prop longestTag: String {
         get() {
-            var result = ReactTag.THOUGHT
+            var result = Tag.THOUGHT
             var maxLength = result.toString().size
-            for (t in ReactTag.ALL_TAGS) {
+            for (t in Tag.ALL_TAGS) {
                 let l = t.toString().size
                 if (l > maxLength) {
                     maxLength = l
@@ -48,7 +48,7 @@ protected struct ReactTag {
             }
             // Special treatment for the answer tag
             // because LLM is prone to generate the final answer without a close tag
-            if (tag == ReactTag.ANSWER) {
+            if (tag == Tag.ANSWER) {
                 return str[contentStart..str.size].trimAscii()
             }
         }
@@ -65,28 +65,3 @@ private func getTagSymbol(tag: String): (String, String) {
     throw Exception("Invalid tag symbol `${tag}`")
 }
 
-protected interface WithTag { }
-
-/**
- * Add auxiliary methods to wrap strings with react tags.
- */
-extend String <: WithTag {
-    func getCloseTag(): String {
-        if (this.startsWith("[") && this.endsWith("]")) {
-            return "[/${this[1..this.size-1]}]"
-        }
-        throw Exception("Invalid tag name `${this}`")
-    }
-
-    public func withTag(tag: String): String {
-        let (left, right) = getTagSymbol(tag)
-
-        let tagName = if (tag.startsWith(left) && tag.endsWith(right)) {
-            tag[1..tag.size-1]
-        } else {
-            throw Exception("Invalid tag name `${tag}`")
-        }
-
-        return "${left}${tagName}${right} ${this} ${left}/${tagName}${right}"
-    }
-}
