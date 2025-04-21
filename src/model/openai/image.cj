@@ -51,10 +51,10 @@ public class OpenAIImageModel <: ImageModel {
         let req = JsonObject()
         req.put("model", JsonString(model))
         req.put("prompt", JsonString(imageReq.prompt))
-        req.put("quality", JsonString(imageReq.quality))
-        req.put("response_format", JsonString(imageReq.responseFormat))
+        req.put("quality", JsonString("standard"))
+        req.put("response_format", JsonString("url"))
         req.put("size", JsonString(imageReq.size))
-        req.put("style", JsonString(imageReq.style))
+        req.put("style", JsonString("natural"))
         let header = HashMap<String, String>([
             ("Content-Type", "application/json"),
             ("Authorization", "Bearer ${this.apiKey}")
@@ -64,8 +64,8 @@ public class OpenAIImageModel <: ImageModel {
                 let resp = OpenAIImageResponse.fromJsonValue(JsonValue.fromStr(body))
                 let image = resp.data[0] // Currently, we just return the first image
                 return ImageResponse(
-                    b64Json: image.b64_json ?? "",
                     url: image.url,
+                    // b64Json: image.b64_json ?? "",
                     revisedPrompt: image.revised_prompt
                 )
             case None => throw ModelException("Fail to get image http response")
